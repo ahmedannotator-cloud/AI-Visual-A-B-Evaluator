@@ -1,0 +1,204 @@
+{
+  "guidelines_title": "AI Website Generation Evaluation Guidelines",
+  "version": "3.0",
+  "description": "نسخة محسّنة تدمج الدليل الأصلي للمقارنة الثنائية الحية مع محرك نقاط موزونة حتمي (Deterministic Scoring Engine) للفصل الدقيق بين 'أفضل قليلاً' و'أفضل بكثير'، مع قواعد تجاوز إجبارية وحصر الأسئلة الأساسية في الحد الأدنى (4 أسئلة).",
+  "core_principles": [
+    "التفاعل الإجباري: يجب النقر والتمرير والكتابة في كلا الموقعين قبل أي حكم — الحكم من النظرة الساكنة مرفوض.",
+    "استقلالية الأبعاد: كل بُعد من الأبعاد الأربعة يُقيَّم منفصلًا قبل التفضيل الإجمالي.",
+    "عنصر UI الميت عقوبة: أي عنصر يبدو قابلاً للنقر ولا يستجيب يُعاقَب بنقاط سالبة موزونة حسب حراجته.",
+    "الوظيفة تتفوق على الجمال: الفجوات الوظيفية (Workflow) أوزن من المكاسب الجمالية في الحسم الإجمالي."
+  ],
+  "workflow_steps": [
+    "قراءة البرومبت كاملاً: المواصفات الهيكلية، متطلبات تعدد الصفحات، الثيم المطلوب.",
+    "فحص الأصول والمراجع: لقطات mockup، شعارات، صور (القائمة الفارغة حالة طبيعية).",
+    "الاستجواب النشط للموقعين: نقر، كتابة في الحقول، تفعيل المودال، تحديث الصفحة لاختبار الاستمرارية.",
+    "الإجابة على الأسئلة الأساسية الأربعة + الأسئلة الديناميكية الخاصة بالمطالبة.",
+    "حساب الحكم آليًا عبر محرك النقاط الموزونة مع قواعد التجاوز الإجبارية.",
+    "صياغة التبرير الإلزامي (2–3 جمل) وفق المخطط المقارن والإرسال."
+  ],
+  "workflow_modes": {
+    "live_task": {
+      "scale": "7 خيارات تفصيلية لكل سؤال (تتحول لنقاط)",
+      "options": [
+        {"index": 0, "points": 3,  "label": "التصميم (أ) أفضل بكثير (سليم وخالٍ تماماً من العيوب)", "maps_to": "Strongly Prefer A"},
+        {"index": 1, "points": 1,  "label": "التصميم (أ) أفضل قليلاً (يوجد عيوب أو نواقص بسيطة)", "maps_to": "Slightly Prefer A"},
+        {"index": 2, "points": 0,  "label": "تعادل إيجابي (كلاهما سليم وممتاز تماماً)", "maps_to": "Tie"},
+        {"index": 3, "points": 0,  "label": "تعادل سلبي (كلاهما يعاني من عيوب أو مشاكل متساوية)", "maps_to": "Tie"},
+        {"index": 4, "points": -1, "label": "التصميم (ب) أفضل قليلاً (يوجد عيوب أو نواقص بسيطة)", "maps_to": "Slightly Prefer B"},
+        {"index": 5, "points": -3, "label": "التصميم (ب) أفضل بكثير (سليم وخالٍ تماماً من العيوب)", "maps_to": "Strongly Prefer B"},
+        {"index": 6, "points": null, "label": "لا ينطبق (N/A) — لا يوجد هذا العنصر في التصميمين", "maps_to": "excluded_from_scoring"}
+      ],
+      "justification_requirements": {
+        "required": true,
+        "length_sentences": "2-3",
+        "language": "English (with Arabic translation)",
+        "min_characters": 100,
+        "structure": {
+          "sentence_1": "المحرك الوظيفي/البصري المهيمن: ذكر الفائز مع دليل ملموس من الإجابات.",
+          "sentence_2": "ملاحظة المقايضة: الاعتراف بميزة ثانوية للطرف الخاسر وتوضيح لماذا لا ترجح الكفة."
+        }
+      }
+    }
+  },
+  "scoring_engine": {
+    "description": "الحكم النهائي يُحسب حتميًا بالنقاط في الكود، ولا يُترك لتقدير النموذج اللغوي.",
+    "question_weights": {
+      "rule": "كل سؤال له وزن (1-3) يعكس حراجة العنصر الذي يفحصه",
+      "levels": {
+        "3": "عنصر حرج: CTA رئيسي، زر إرسال نموذج، تدفق checkout/تسجيل دخول، هيكل الصفحة الرئيسي",
+        "2": "عنصر رئيسي: قسم كامل مطلوب، قائمة منسدلة، تبويبات، كاروسيل",
+        "1": "عنصر ثانوي: روابط footer، أزرار تواصل اجتماعي، تفاصيل جمالية"
+      },
+      "fixed_core_questions": {"F1": 2, "V1": 2, "I1": 2, "W1": 3}
+    },
+    "dimension_calculation": {
+      "formula": "weighted_avg = Σ(option_points × question_weight) / Σ(question_weight) — مع استبعاد إجابات N/A",
+      "range": "-3.0 إلى +3.0 (موجب = تفوق A، سالب = تفوق B)",
+      "verdict_thresholds": {
+        "strongly": "|avg| >= 2.0",
+        "slightly": "0.6 <= |avg| < 2.0",
+        "tie": "|avg| < 0.6",
+        "na": "جميع إجابات البُعد N/A (للأبعاد التي تقبل N/A)"
+      }
+    },
+    "dimension_weights_for_overall": {
+      "instruction_fidelity": 1.0,
+      "visual_quality": 1.0,
+      "surface_interactivity": 1.5,
+      "workflow_correctness": 2.0,
+      "note": "أوزان الوظيفة (تفاعلية + مسارات) أعلى من الجمال، تنفيذًا لقاعدة 'موازنة الفجوات الوظيفية مقابل المكاسب الجمالية'"
+    },
+    "overall_calculation": {
+      "formula": "overall_score = Σ(dim_value × dim_weight) / Σ(dim_weight للأبعاد المقيّمة) — حيث Strongly=±2, Slightly=±1, Tie=0, N/A مستبعد",
+      "verdict_thresholds": {
+        "strongly": "|score| >= 1.2",
+        "slightly": "0.4 <= |score| < 1.2",
+        "tie": "|score| < 0.4"
+      }
+    },
+    "forced_overrides": [
+      {
+        "rule_id": "workflow_blocked_force",
+        "trigger": "إجابة 'أفضل بكثير' على سؤال مسارات العمل (W1 أو سؤال ديناميكي flow_critical)",
+        "action": "فرض Strongly Prefer للطرف الفائز في بُعد Workflow + تعزيز ±0.5 لنقاط الحسم الإجمالي (كافٍ لرفع الحسم إلى 'أفضل بكثير' عند تكافؤ باقي الأبعاد)",
+        "guideline_basis": "Pass مقابل Blocked إشارة قوية صريحة لمنح 'much better'؛ وBlocked أسوأ صراحةً من Fail"
+      },
+      {
+        "rule_id": "critical_rendering_bug_force",
+        "trigger": "إجابة 'أفضل بكثير' على سؤال الجودة البصرية (V1)",
+        "action": "فرض Strongly Prefer في بُعد Visual Quality + تعزيز ±0.5 لنقاط الحسم الإجمالي",
+        "guideline_basis": "كارثة عرض واحدة كبرى تتفوق وزنًا على عدة مزايا جمالية صغيرة للطرف الآخر"
+      },
+      {
+        "rule_id": "catastrophe_clamp",
+        "trigger": "وجود تجاوز إجباري لصالح طرف (X) بينما الحساب الخام للحسم الإجمالي يرجّح الطرف الآخر",
+        "action": "تثبيت الحسم الإجمالي عند Tie كحد أقصى لصالح الطرف صاحب الكارثة — لا يمكن لموقع منهار أن يفوز إجمالًا بمزايا ثانوية",
+        "guideline_basis": "العرض العامل يهزم التنفيذ المكسور دائمًا (Edge Case: site fails to load)"
+      },
+      {
+        "rule_id": "no_lazy_strongly",
+        "trigger": "عدم وجود أي إجابة 'أفضل بكثير' ولا أوزان كافية",
+        "action": "الحكم ينضغط طبيعيًا نحو Slightly/Tie عبر العتبات الرياضية — 'أفضل بكثير' لا يصدر إلا بفارق موزون حقيقي >= 2.0"
+      }
+    ]
+  },
+  "calibration_matrix": {
+    "na_vs_tie_resolution": {
+      "tie_rules": {
+        "definition": "التعادل الإيجابي (Tie)",
+        "condition": "كلا الموقعين يحتويان الميزة وكلاهما ينفذها بنفس الجودة تمامًا.",
+        "examples": [
+          "كلاهما يحتوي أزرارًا تفاعلية تعمل بنفس الأداء السليم.",
+          "كلاهما بنفس ترتيب وهيكل الأقسام بنسبة كاملة."
+        ]
+      },
+      "na_rules": {
+        "definition": "التعادل السلبي (N/A)",
+        "condition": "الميزة غائبة تمامًا من كلا الموقعين.",
+        "examples": [
+          "كلاهما صفحة ساكنة بلا أي تفاعل -> Interactivity = N/A",
+          "لا نماذج إدخال في الموقعين -> Workflow = N/A"
+        ]
+      },
+      "strict_override": "إذا كانت كل إجابات بُعد معين 'N/A'، يُمنع منعًا باتًا إخراج 'Tie' ويجب إخراج 'N/A'."
+    },
+    "slightly_vs_much_resolution": {
+      "slightly_triggers": [
+        "فروقات بصرية عادية (تناسق خطوط، ألوان، تباعد).",
+        "فرق كمي بسيط في التفاعلية (عنصر ميت واحد إضافي ثانوي).",
+        "مطابقة أدق لاسم الشعار أو تفاصيل الهوية."
+      ],
+      "much_triggers": [
+        "انهيار كارثي للطرف الآخر (صفحة بيضاء، فشل تحميل كامل).",
+        "تدفق محجوب (Blocked) في طرف مع نجاح الطرف الآخر (Pass).",
+        "فارق نقاط موزون >= 2.0 في البُعد."
+      ],
+      "dead_ui_weighting_example": {
+        "scenario": "موقع A تتفاعل فيه 5 أزرار من 6، وموقع B يتفاعل فيه 4 من 6",
+        "default_verdict": "A أفضل قليلاً (Slightly Prefer A) — فرق عنصر واحد ثانوي",
+        "escalation": "إذا كان العنصر الميت عند B هو CTA رئيسي أو يحجب تدفقًا (وزن 3 / flow_critical)، يرتفع الحكم إلى 'أفضل بكثير' عبر الفارق الموزون أو قاعدة workflow_blocked_force"
+      }
+    }
+  },
+  "dimensions": [
+    {
+      "dimension_id": 1,
+      "name": "Instruction & Reference Fidelity",
+      "allows_na": true,
+      "core_question": "Did it build what was asked for visually and textually?",
+      "success_factors": ["اتباع ترتيب الأقسام والشبكات والمكونات والثيمات اللونية", "وضع الأصول في أماكنها الصحيحة (الشعار في الهيدر، صورة hero في بلوك hero)"],
+      "severe_penalties": ["إسقاط أقسام جوهرية أو أصول كاملة", "حقن ملفات غير relevant قسرًا", "تجاهل كلي للموتيفات البصرية المرجعية"],
+      "feeds_from_categories": ["Fidelity", "Prompt-Specific"]
+    },
+    {
+      "dimension_id": 2,
+      "name": "Visual Quality",
+      "allows_na": false,
+      "core_question": "Does it look good and professional to the human eye?",
+      "success_factors": ["تسلسل هرمي مصقول للخطوط والتباعد", "محاذاة وتباين وتوازن بصري", "مظهر موقع إنتاجي حديث"],
+      "severe_penalties": ["Critical Rendering Bugs: تداخل عناصر، لوحات مقصوصة، محتوى مقطوع تحت الطية", "صور ممدودة/ضبابية/مكسورة", "أشرطة تمرير أفقية غير مقصودة"],
+      "feeds_from_categories": ["Visual Quality"]
+    },
+    {
+      "dimension_id": 3,
+      "name": "Surface Interactivity",
+      "allows_na": true,
+      "core_question": "Do clickable things actually work?",
+      "success_factors": ["حالات hover/focus/transition نشطة", "المنسدلات والأكورديون والكاروسيل والتبويبات والمودال تعمل فورًا"],
+      "severe_penalties": ["Dead UI Elements: عناصر تبدو تفاعلية ولا تفعل شيئًا إطلاقًا"],
+      "feeds_from_categories": ["Interactivity"]
+    },
+    {
+      "dimension_id": 4,
+      "name": "Workflow Correctness",
+      "allows_na": true,
+      "core_question": "Do multi-step user flows work, and does data persist?",
+      "success_factors": ["التدفقات متعددة الخطوات تكتمل بلا نهايات مسدودة", "بيانات النماذج تنجو من تحديث الصفحة (Persistence)"],
+      "severe_penalties": ["Blocked Flows: أخطاء JS، تجمّد صفحة، أزرار مفقودة، شاشة تحميل عالقة"],
+      "feeds_from_categories": ["Workflow"]
+    }
+  ],
+  "workflow_status_hierarchy": {
+    "pass": "كل الإجراءات تكتمل بسلاسة والنتائج المتوقعة صحيحة",
+    "fail": "التدفق يكتمل لكن النتيجة المرئية خاطئة (قيم إخراج خاطئة، غياب تأكيد نجاح)",
+    "blocked": "التدفق لا يمكن إتمامه (تجمّد، زر غير قابل للوصول، خطأ سكربت حرج)",
+    "weighing": "Pass أكثر = أفضل. Blocked أسوأ صراحةً من Fail."
+  },
+  "edge_cases": {
+    "site_fails_to_load": "تقييم الموقع المكسور 'much worse' في كل الأبعاد المنطبقة — العرض العامل يهزم التنفيذ المكسور دائمًا.",
+    "no_assets_provided": "تخطّي فحص الأصول في البُعد 1 والحكم على الأمانة مقابل نص التعليمات فقط.",
+    "corrupt_prompt": "عدم التخمين — تخطّي العنصر كاملًا عبر أدوات المنصة (Skip)."
+  },
+  "common_pitfalls": [
+    "النظرة الساكنة: ممنوع الحكم من أعلى الصفحة دون تمرير وتفاعل.",
+    "التعادل الكسول: ممنوع Tie عند غياب ميزة — استخدم N/A.",
+    "تجاهل استمرارية البيانات: تعبئة الحقول وتحديث الصفحة إلزامي قبل تقييم Workflow."
+  ],
+  "reviewer_self_check": [
+    "هل نقرت ومررت وكتبت في كلا الموقعين فعليًا؟",
+    "هل طبّقت قاعدة خطأ العرض الحرج على التداخلات والاقتطاعات الكارثية؟",
+    "هل وسمت الأبعاد غير المنطبقة N/A بدل Tie؟",
+    "هل صنّفت التدفق المعطوب كـ Blocked وليس Fail؟",
+    "هل التبرير يذكر البُعد المهيمن + دليلًا ملموسًا + نقاط قوة الخاسر؟"
+  ]
+}
