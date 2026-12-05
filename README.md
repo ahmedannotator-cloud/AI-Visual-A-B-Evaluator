@@ -5,6 +5,7 @@
 > The rubric decides the score. The vision model supplies evidence. The reviewer has the final say.
 
 ![UI overview](docs/screenshots/ui-overview.png)
+> **Bring your own key.** This repository contains no API keys. Create your own Gemini API key, copy `.env.example` to `.env`, and set `GEMINI_API_KEY` before running the app.
 
 ## What it is
 
