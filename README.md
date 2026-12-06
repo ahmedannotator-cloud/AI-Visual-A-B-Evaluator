@@ -4,8 +4,9 @@
 
 > The rubric decides the score. The vision model supplies evidence. The reviewer has the final say.
 
-![UI overview](docs/screenshots/ui-overview.png)
 > **Bring your own key.** This repository contains no API keys. Create your own Gemini API key, copy `.env.example` to `.env`, and set `GEMINI_API_KEY` before running the app.
+
+![UI overview](docs/screenshots/ui-overview.png)
 
 ## What it is
 
@@ -188,8 +189,6 @@ This project was built by Ahmed Osman with substantial AI assistance for code ge
 - FullFront: benchmarking front-end development across the software lifecycle (2025).
 - Vision2Web: a vision-based benchmark for website generation (2025).
 - promptfoo and DeepEval: open-source LLM evaluation frameworks.
-
-## License
 
 ## License
 
